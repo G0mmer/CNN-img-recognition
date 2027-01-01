@@ -48,6 +48,8 @@ IMAGENET_STD: tuple[float, float, float] = (0.229, 0.224, 0.225)
 DEFAULT_NUM_WORKERS: int = 2 if IN_COLAB else 0
 NORMALIZATION_TYPES: tuple[str,...] = ("none", "imagenet", "zero_one_centered")
 
+
+SCHEDULER_TYPES: tuple[str,...] = ("none", "cosine", "plateau")
 # Experiment config
 @dataclass
 class ExperimentConfig:
@@ -71,10 +73,14 @@ class ExperimentConfig:
     seed: int = 42
     max_epochs: int = 20
     lr: float = 1e-3
+    scheduler: str = "none"
     weight_decay: float = 1e-4
     early_stopping_patience: int = 5
     early_stopping_min_delta: float = 1e-4
     use_pos_weight: bool = False
+
+    #scheduler parameters
+    scheduler_params: dict[str, Any] = field(default_factory=dict)
 
     # Optional tag for distinguishing runs (e.g. "grid1", "finetune")
     description: str = ""
@@ -91,6 +97,10 @@ class ExperimentConfig:
         if self.normalization not in NORMALIZATION_TYPES:
             raise ValueError(
                 f"Unknown normalization={self.normalization!r}. Expected one of {NORMALIZATION_TYPES}."
+            )
+        if self.scheduler not in SCHEDULER_TYPES:
+            raise ValueError(
+            f"Unknown scheduler={self.scheduler!r}. Expected one of {SCHEDULER_TYPES}."
             )
     @property
     def run_name(self) -> str:
